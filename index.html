@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Портфель · Цель 100к/мес</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111a2e; --panel2:#16213a; --line:#1f2c47;
+    --ink:#e8eefc; --muted:#8fa3c8; --dim:#5f7196;
+    --accent:#2dd4bf; --accent2:#38bdf8; --gold:#fbbf24;
+    --ok:#34d399; --warn:#fbbf24; --danger:#f87171; --violet:#a78bfa; --pink:#f472b6;
+    --grad:linear-gradient(135deg,#2dd4bf 0%,#38bdf8 100%);
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233f 0%, var(--bg) 55%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;
+    font-size:15px; line-height:1.45;
+    padding:max(18px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    max-width:480px; margin:0 auto;
+  }
+  .head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px}
+  .head h1{font-size:19px; margin:0; letter-spacing:-.2px}
+  .head .sub{color:var(--muted); font-size:12px; margin-top:3px}
+  .pill{background:var(--panel); border:1px solid var(--line); color:var(--muted); font-size:11px; padding:5px 9px; border-radius:999px; white-space:nowrap}
+
+  .chips{display:flex; gap:8px; overflow-x:auto; padding:2px 0 6px; margin:0 -4px 4px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto; border:1px solid var(--line); background:var(--panel); color:var(--muted);
+    font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:999px; cursor:pointer; transition:.18s; white-space:nowrap}
+  .chip:active{transform:scale(.96)}
+  .chip.on{background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#3a2600; border-color:transparent; box-shadow:0 6px 18px -8px rgba(251,191,36,.7)}
+
+  .hero{position:relative; overflow:hidden; border-radius:22px; padding:20px 18px 16px;
+    background:linear-gradient(160deg,#123b3a 0%,#0f2a3f 60%,#111a2e 100%);
+    border:1px solid #1d3a4a; box-shadow:0 18px 40px -20px rgba(45,212,191,.35);}
+  .hero:before{content:""; position:absolute; inset:-40% -20% auto auto; width:220px; height:220px;
+    background:radial-gradient(circle,rgba(45,212,191,.35),transparent 60%); filter:blur(10px);}
+  .hero .label{font-size:12px; color:#9fe8dd; letter-spacing:.4px; text-transform:uppercase}
+  .hero .value{font-size:38px; font-weight:800; letter-spacing:-1px; margin:4px 0 2px}
+  .hero .value span{font-size:16px; color:var(--muted); font-weight:600}
+  .hero .goal{font-size:13px; color:var(--muted)}
+  .bar{height:10px; border-radius:99px; background:#0a1a26; margin:14px 0 8px; overflow:hidden; border:1px solid #14303f}
+  .bar > i{display:block; height:100%; border-radius:99px; background:var(--grad); box-shadow:0 0 14px rgba(45,212,191,.6); transition:width .5s ease}
+  .hero .foot{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); gap:8px; flex-wrap:wrap}
+
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:var(--radius); padding:14px 14px 12px}
+  .card .k{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px}
+  .card .v{font-size:22px; font-weight:800; letter-spacing:-.5px; margin-top:4px}
+  .card .v small{font-size:12px; color:var(--muted); font-weight:600}
+  .card .d{font-size:11.5px; color:var(--dim); margin-top:2px}
+  .card.accent .v{color:var(--accent)}
+  .card.gold .v{color:var(--gold)}
+  .card.danger .v{color:var(--danger)}
+
+  .sec-title{font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.8px; margin:18px 4px 8px; display:flex; justify-content:space-between; align-items:center}
+  .sec-title .hint{font-size:10.5px; color:var(--dim); text-transform:none; letter-spacing:0; font-weight:500}
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:var(--radius); padding:14px}
+
+  .donut-wrap{display:flex; gap:14px; align-items:center}
+  .donut{position:relative; width:150px; height:150px; flex:0 0 auto}
+  .donut svg{width:100%; height:100%; transform:rotate(-90deg)}
+  .donut circle{fill:none; stroke-width:22; transition:stroke-dasharray .6s ease, stroke-width .2s, opacity .2s; cursor:pointer}
+  .donut circle.dim{opacity:.28}
+  .donut .center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none}
+  .donut .center b{font-size:17px; letter-spacing:-.4px}
+  .donut .center span{font-size:10px; color:var(--muted); max-width:90px; line-height:1.2}
+  .donut-legend{flex:1; display:flex; flex-direction:column; gap:6px}
+  .lg{display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer; padding:3px 0; border-radius:8px; transition:.15s}
+  .lg:active{opacity:.6}
+  .lg .dot{width:9px; height:9px; border-radius:3px; flex:0 0 auto}
+  .lg .nm{flex:1; color:var(--muted)}
+  .lg b{font-size:12px}
+  .lg .pc{color:var(--dim); font-size:11px; width:42px; text-align:right}
+
+  .income-total{display:flex; align-items:baseline; gap:8px; margin:2px 0 8px}
+  .income-total b{font-size:26px; letter-spacing:-.6px; color:var(--gold)}
+  .income-total span{font-size:12px; color:var(--muted)}
+  .kind-chips{display:flex; gap:7px; flex-wrap:wrap; margin:2px 0 10px}
+  .kchip{border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:11.5px; font-weight:700; padding:6px 11px; border-radius:999px; cursor:pointer; transition:.15s; display:flex; align-items:center; gap:6px}
+  .kchip .dot{width:8px; height:8px; border-radius:3px}
+  .kchip.on{color:#fff; border-color:transparent}
+  .kchip:active{transform:scale(.96)}
+
+  .bars{display:flex; align-items:flex-end; gap:5px; height:120px; margin:6px 0 4px; padding:0 2px}
+  .bcol{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; gap:4px; cursor:pointer}
+  .bcol .bar2{width:100%; border-radius:6px 6px 3px 3px; background:linear-gradient(180deg,#38bdf8,#2dd4bf); transition:height .45s ease, opacity .2s; min-height:2px}
+  .bcol.dim .bar2{opacity:.25}
+  .bcol .m{font-size:9.5px; color:var(--dim); font-weight:600}
+  .bcol .v{font-size:9.5px; color:var(--accent); font-weight:700; opacity:0; transition:.2s; height:11px}
+  .bcol.on .v{opacity:1}
+  .bcol.on .bar2{box-shadow:0 0 14px rgba(45,212,191,.5)}
+  .detail{margin-top:10px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 12px; font-size:12.5px; min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .detail b{font-size:14px}
+  .detail .r{color:var(--accent); font-weight:800; font-size:15px; white-space:nowrap}
+
+  .row{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .yr{width:52px; font-size:12px; color:var(--muted); font-weight:700}
+  .row .track{flex:1; height:8px; background:#0a1626; border-radius:99px; overflow:hidden}
+  .row .track > i{display:block; height:100%; border-radius:99px; transition:width .5s ease}
+  .row .val{width:92px; text-align:right; font-size:12px; font-weight:700}
+  .fact i{background:linear-gradient(90deg,#38bdf8,#2dd4bf)}
+  .prog i{background:linear-gradient(90deg,#fbbf24,#f59e0b); opacity:.9}
+  .hit i{background:linear-gradient(90deg,#34d399,#10b981)}
+  .badge{font-size:10px; padding:2px 6px; border-radius:6px; font-weight:700}
+  .badge.hit{background:rgba(52,211,153,.15); color:var(--ok)}
+
+  .pos{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line)}
+  .pos:last-child{border-bottom:0}
+  .pos .rank{width:20px; color:var(--dim); font-size:12px; font-weight:700}
+  .pos .name{flex:1; font-size:12.5px; line-height:1.25}
+  .pos .name b{display:block; font-size:12.5px; color:var(--ink)}
+  .pos .name span{color:var(--dim); font-size:10.5px}
+  .pos .amt{font-size:12.5px; font-weight:700; color:var(--accent); text-align:right}
+  .pos .amt small{display:block; color:var(--dim); font-weight:500; font-size:10.5px}
+
+  .alert{display:flex; gap:10px; padding:10px 12px; border-radius:14px; margin:8px 0; font-size:12.5px; line-height:1.35}
+  .alert .ico{font-size:16px; line-height:1}
+  .alert.warn{background:rgba(251,191,36,.1); border:1px solid rgba(251,191,36,.3); color:#fde9b8}
+  .alert.danger{background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.3); color:#fecaca}
+  .alert.ok{background:rgba(52,211,153,.1); border:1px solid rgba(52,211,153,.3); color:#bbf7d0}
+  .note{font-size:11px; color:var(--dim); margin:10px 4px 0; line-height:1.4}
+  .fade{animation:fade .5s ease both}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){.fade{animation:none} .bar>i,.bcol .bar2,.donut circle,.row .track>i{transition:none}}
+  .loading{padding:40px 20px; text-align:center; color:var(--muted); font-size:13px}
+  .err{background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.3); color:#fecaca; padding:12px; border-radius:14px; font-size:12.5px; margin:10px 0}
+</style>
+</head>
+<body>
+
+  <div class="head fade">
+    <div><h1>Портфель</h1><div class="sub" id="headSub">загрузка…</div></div>
+    <div class="pill" id="headPill">4 счёта</div>
+  </div>
+
+  <div id="err" class="err" style="display:none"></div>
+
+  <div id="app" style="display:none">
+    <!-- HERO -->
+    <section class="hero fade">
+      <div class="label" id="heroLabel">Пассивный доход</div>
+      <div class="value" id="heroVal">—</div>
+      <div class="goal" id="heroGoal">Цель 2030: 100 000 ₽/мес</div>
+      <div class="bar"><i id="heroBar" style="width:0%"></i></div>
+      <div class="foot"><span id="heroFootL">—</span><span id="heroFootR">—</span></div>
+    </section>
+
+    <div class="sec-title" style="margin-top:16px">Период <span class="hint">нажмите год — всё пересчитается</span></div>
+    <div class="chips" id="yearChips"></div>
+
+    <div class="grid">
+      <div class="card accent fade"><div class="k">Стоимость активов</div><div class="v" id="kpiVal">—</div><div class="d" id="kpiValSub">—</div></div>
+      <div class="card gold fade"><div class="k" id="kpiIncLbl">Доход</div><div class="v" id="kpiIncVal">—</div><div class="d" id="kpiIncSub">—</div></div>
+      <div class="card fade"><div class="k">3-мес. темп</div><div class="v" id="kpi3m">—</div><div class="d" id="kpi3mSub">—</div></div>
+      <div class="card fade"><div class="k">Чистый приток</div><div class="v" id="kpiNet">—</div><div class="d" id="kpiNetSub">—</div></div>
+    </div>
+
+    <div class="sec-title">Структура портфеля <span class="hint" id="structHint">нажмите сектор</span></div>
+    <div class="panel fade">
+      <div class="donut-wrap">
+        <div class="donut" id="donut">
+          <svg viewBox="0 0 120 120" id="donutSvg"></svg>
+          <div class="center" id="donutCenter"><b>—</b><span>всего активов</span></div>
+        </div>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+
+    <div class="sec-title">Доходы <span class="hint" id="incomeHint">все виды</span></div>
+    <div class="panel fade">
+      <div class="income-total"><b id="incTotal">—</b><span id="incTotalSub">за год · нетто</span></div>
+      <div class="kind-chips" id="kindChips"></div>
+      <div class="bars" id="bars"></div>
+      <div class="detail" id="detail"><span>Нажмите на столбец месяца</span><span class="r"></span></div>
+    </div>
+
+    <div class="sec-title">Факт и прогноз до цели</div>
+    <div class="panel fade" id="goalTimeline"></div>
+
+    <div class="sec-title">Топ-5 позиций <span class="hint" id="topHint">—</span></div>
+    <div class="panel fade" id="topPos"></div>
+
+    <div class="sec-title">Счета <span class="hint" id="accHint">—</span></div>
+    <div class="panel fade" id="accounts"></div>
+
+    <div class="sec-title">На что смотреть</div>
+    <div id="alerts"></div>
+
+    <div class="note" id="note">Доход — только дивиденды, купоны, проценты и доход по паям (нетто, после НДФЛ). 2026 — неполный год (по 19.12). Данные обновляются из Google Sheets.</div>
+  </div>
+
+<script>
+/* ===== CONFIG: ВАШИ 5 ССЫЛОК ===== */
+const CONFIG = {
+  income:  'https://docs.google.com/spreadsheets/d/e/2PACX-1vSvx6E73z2OqQC7FcqkO-MGlWx6wVYgy0kExAO8z5WvHeCVIULy8tOLRO0X0TAkUA/pub?gid=178076507&single=true&output=csv',
+  value:   'https://docs.google.com/spreadsheets/d/e/2PACX-1vSvx6E73z2OqQC7FcqkO-MGlWx6wVYgy0kExAO8z5WvHeCVIULy8tOLRO0X0TAkUA/pub?gid=997568554&single=true&output=csv',
+  flow:    'https://docs.google.com/spreadsheets/d/e/2PACX-1vSvx6E73z2OqQC7FcqkO-MGlWx6wVYgy0kExAO8z5WvHeCVIULy8tOLRO0X0TAkUA/pub?gid=592589244&single=true&output=csv',
+  struct:  'https://docs.google.com/spreadsheets/d/e/2PACX-1vSvx6E73z2OqQC7FcqkO-MGlWx6wVYgy0kExAO8z5WvHeCVIULy8tOLRO0X0TAkUA/pub?gid=549560342&single=true&output=csv',
+  top:     'https://docs.google.com/spreadsheets/d/e/2PACX-1vSvx6E73z2OqQC7FcqkO-MGlWx6wVYgy0kExAO8z5WvHeCVIULy8tOLRO0X0TAkUA/pub?gid=161446613&single=true&output=csv'
+};
+
+/* ===== CSV-парсер ===== */
+function parseCSV(text){
+  const rows=[]; let cur='', row=[], q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){cur+='"'; i++;} else q=false; }
+      else cur+=c;
+    }else{
+      if(c==='"') q=true;
+      else if(c===','){ row.push(cur); cur=''; }
+      else if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
+      else if(c!=='\r') cur+=c;
+    }
+  }
+  if(cur||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+
+/* ===== парсинг листов ===== */
+const num = v => {
+  if(v==null) return 0;
+  const s=String(v).replace(/\u00a0/g,'').replace(/\s/g,'').replace(',','.').replace('%','');
+  const n=parseFloat(s);
+  return isNaN(n)?0:n;
+};
+
+/* 1. Поступления по годам и месяцам.
+   В таблице: блок 1 «ОБЪЕДИНЁННО ПО ВСЕМ ВИДАМ» (год × месяцы), затем
+   блоки 2.1 Дивиденды, 2.2 Купоны, 2.3 Проценты по займу, 2.4 Проценты по ИИС, 2.5 Доход по паям.
+   Ищем строки, где первый столбец = год (2021..2031), и берём 12 чисел + итог. */
+function parseIncome(csv){
+  const rows = parseCSV(csv);
+  const INCOME = {}; // {year:{total,div,coup,loan,iis,fund}}
+  const MONTHLY = {total:{},div:{},coup:{},loan:{},iis:{},fund:{}};
+  const KIND_ORDER = ['total','div','coup','loan','iis','fund'];
+  let block = 'total';
+  const blockMap = {
+    'объедин': 'total',
+    'дивиденд': 'div',
+    'купон': 'coup',
+    'процент по займ': 'loan',
+    'процент по иис': 'iis',
+    'доход по па': 'fund'
+  };
+  for(const r of rows){
+    const first = (r[0]||'').trim().toLowerCase();
+    // определить текущий блок
+    for(const key in blockMap){
+      if(first.includes(key)){ block = blockMap[key]; break; }
+    }
+    // строка года: первый столбец = 4-значный год
+    const ym = first.match(/^(\d{4})/);
+    if(!ym) continue;
+    const y = ym[1];
+    const vals = r.slice(1, 13).map(num);      // 12 месяцев
+    const total = num(r[13]);                  // итог за год
+    if(!vals.some(v=>v) && !total) continue;
+
+    if(block === 'total'){
+      INCOME[y] = INCOME[y] || {total:0,div:0,coup:0,loan:0,iis:0,fund:0};
+      INCOME[y].total = total || vals.reduce((a,b)=>a+b,0);
+      MONTHLY.total[y] = vals;
+    }else{
+      INCOME[y] = INCOME[y] || {total:0,div:0,coup:0,loan:0,iis:0,fund:0};
+      INCOME[y][block] = total || vals.reduce((a,b)=>a+b,0);
+      MONTHLY[block][y] = vals;
+    }
+  }
+  // досчитать total, если в блоке 1 не было
+  Object.keys(INCOME).forEach(y=>{
+    const inc = INCOME[y];
+    if(!inc.total){
+      inc.total = (inc.div||0)+(inc.coup||0)+(inc.loan||0)+(inc.iis||0)+(inc.fund||0);
+    }
+  });
+  return {INCOME, MONTHLY};
+}
+
+/* 2. Сводка по годам: дата среза | стоимость по счетам | итого | изменение.
+   Заголовки: Дата среза, КлФ-1217496, КлФ-ИИС1259548, 2018630760, КлФ-2103129, Итого, ...
+   Ищем строки, где в первом столбце дата (2021-12-31 и т.п.). */
+function parseValue(csv){
+  const rows = parseCSV(csv);
+  const VALUE = {};
+  // найти строку заголовка
+  let header = null;
+  for(let i=0;i<rows.length;i++){
+    const r = rows[i].map(x=>String(x).toLowerCase());
+    if(r.some(x=>x.includes('дата среза')) && r.some(x=>x.includes('итого'))){
+      header = rows[i]; break;
+    }
+  }
+  if(!header) return VALUE;
+  const colIdx = {
+    date: header.findIndex(x=>/дата/i.test(x)),
+    total: header.findIndex(x=>/итого/i.test(x)),
+  };
+  // счета — все колонки между date и total
+  const accCols = [];
+  header.forEach((h,i)=>{
+    if(i>colIdx.date && i<colIdx.total && h && !/изменен/i.test(h)){
+      accCols.push({i, name: String(h).trim()});
+    }
+  });
+  const dateRe = /^(\d{4})-(\d{2})-(\d{2})/;
+  for(const r of rows){
+    const d = String(r[colIdx.date]||'').trim();
+    const m = d.match(dateRe);
+    if(!m) continue;
+    const y = m[1];
+    const acc = {};
+    accCols.forEach(c=>{ acc[c.name] = num(r[c.i]); });
+    VALUE[y] = {
+      date: d.slice(0,10),
+      total: num(r[colIdx.total]),
+      acc
+    };
+  }
+  return VALUE;
+}
+
+/* 3. Пополнения и выводы.
+   Блок 1 — ВНЕШНИЕ ПОПОЛНЕНИЯ, блок 2 — ВНЕШНИЕ ВЫВОДЫ.
+   В каждом: Счёт | Год | Янв..Дек | Итого за год.
+   Нам нужны итоги по годам: сумма пополнений и сумма выводов (отрицательные). */
+function parseFlow(csv){
+  const rows = parseCSV(csv);
+  const FLOW = {};
+  let block = null;
+  for(const r of rows){
+    const t = r.map(x=>String(x).toLowerCase()).join(' ');
+    if(t.includes('внешние пополнения')) block='in';
+    if(t.includes('внешние выводы')) block='out';
+    if(t.includes('внутренние переводы')) block='internal';
+    if(t.includes('перевод цб')) block=null;
+    if(!block) continue;
+    // строка: счёт, год, 12 месяцев, итог
+    const y = String(r[1]||'').trim();
+    if(!/^\d{4}$/.test(y)) continue;
+    const total = num(r[13]);
+    if(!total) continue;
+    FLOW[y] = FLOW[y] || {in:0,out:0};
+    if(block==='in') FLOW[y].in += total;
+    else if(block==='out') FLOW[y].out += total;
+  }
+  return FLOW;
+}
+
+/* 4. Структура портфеля: Класс актива | ... | Итого | Доля.
+   Ищем верхнюю таблицу «Распределение по классам активов». */
+function parseStruct(csv){
+  const rows = parseCSV(csv);
+  const STRUCT = [];
+  let headerIdx = -1;
+  for(let i=0;i<rows.length;i++){
+    const r = rows[i].map(x=>String(x).toLowerCase());
+    if(r.some(x=>x.includes('класс актива')) && r.some(x=>x.includes('итого'))){
+      headerIdx = i; break;
+    }
+  }
+  if(headerIdx<0) return STRUCT;
+  const header = rows[headerIdx];
+  const colClass = header.findIndex(x=>/класс/i.test(x));
+  const colTotal = header.findIndex(x=>/итого/i.test(x));
+  const colPct = header.findIndex(x=>/доля/i.test(x));
+  const colors = ['#2dd4bf','#38bdf8','#a78bfa','#fbbf24','#f472b6','#34d399'];
+  for(let i=headerIdx+1;i<rows.length;i++){
+    const r = rows[i];
+    const name = String(r[colClass]||'').trim();
+    if(!name || /итого/i.test(name)) break;
+    const val = num(r[colTotal]);
+    const pct = num(r[colPct]);
+    if(!val) continue;
+    STRUCT.push({name, val, pct: pct>0? pct*100 : 0, color: colors[STRUCT.length%colors.length]});
+  }
+  // если pct не указан — посчитать
+  const sum = STRUCT.reduce((a,b)=>a+b.val,0);
+  STRUCT.forEach(s=>{ if(!s.pct) s.pct = sum? s.val/sum*100 : 0; });
+  return STRUCT;
+}
+
+/* 5. Активы сейчас: нужна верхняя часть «Топ-20» или список позиций.
+   В файле это длинный лист с блоками по счетам. Возьмём топ-20 из блока «Крупнейшие позиции (топ-20)»
+   либо посчитаем из всех позиций, если блока нет. */
+function parseTop(csv){
+  const rows = parseCSV(csv);
+  const TOP = [];
+  // ищем блок «Крупнейшие позиции (топ-20)»
+  let start = -1;
+  for(let i=0;i<rows.length;i++){
+    const t = rows[i].map(x=>String(x).toLowerCase()).join(' ');
+    if(t.includes('крупнейшие позиции') || t.includes('топ-20') || t.includes('топ 20')){
+      start = i; break;
+    }
+  }
+  if(start<0){
+    // fallback: ищем любые строки с ISIN и стоимостью
+    for(let i=0;i<rows.length;i++){
+      const r = rows[i];
+      const isinIdx = r.findIndex(x=>/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(String(x).trim()));
+      if(isinIdx<0) continue;
+      const nameIdx = isinIdx-1;
+      const valIdx = r.findIndex((x,i)=>i>isinIdx && num(x)>0);
+      if(nameIdx<0||valIdx<0) continue;
+      TOP.push({n:String(r[nameIdx]||'').trim(), s:'', v:num(r[valIdx]), p:0});
+      if(TOP.length>=5) break;
+    }
+    return TOP.slice(0,5);
+  }
+  // заголовок следующей строки
+  let hdr = rows[start+1] || [];
+  let nameI = hdr.findIndex(x=>/актив/i.test(x));
+  let isinI = hdr.findIndex(x=>/isin/i.test(x));
+  let valI = hdr.findIndex(x=>/стоимость/i.test(x));
+  let pctI = hdr.findIndex(x=>/доля/i.test(x));
+  let accI = hdr.findIndex(x=>/сч[её]т/i.test(x));
+  for(let i=start+2;i<rows.length && TOP.length<5;i++){
+    const r=rows[i];
+    const nm=String(r[nameI]||'').trim();
+    if(!nm || /итого/i.test(nm)) break;
+    TOP.push({
+      n: nm,
+      s: (accI>=0? String(r[accI]||'').trim(): '') ,
+      v: num(r[valI]),
+      p: pctI>=0? num(r[pctI])*100 : 0
+    });
+  }
+  return TOP;
+}
+
+/* ===== утилиты форматирования ===== */
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+const fmtK = n => Math.abs(n)>=1e6 ? (n/1e6).toFixed(2).replace('.',',')+' млн'
+                  : Math.abs(n)>=1e3 ? (n/1e3).toFixed(1).replace('.',',')+' тыс'
+                  : fmt(n);
+
+/* ===== состояние и данные ===== */
+let DATA = {INCOME:{}, MONTHLY:{total:{}}, VALUE:{}, FLOW:{}, STRUCT:[], TOP:[]};
+let state = {year:null, kind:'all', activeSlice:null, activeMonth:null};
+
+const KINDS = [
+  {key:'all',  name:'Все виды', color:'#2dd4bf'},
+  {key:'div',  name:'Дивиденды', color:'#38bdf8'},
+  {key:'coup', name:'Купоны', color:'#a78bfa'},
+  {key:'loan', name:'Проценты по займу', color:'#fbbf24'},
+  {key:'iis',  name:'Проценты по ИИС', color:'#f472b6'},
+  {key:'fund', name:'Доход по паям', color:'#34d399'}
+];
+
+const MONTH_NAMES=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTH_SHORT=['Я','Ф','М','А','М','И','И','А','С','О','Н','Д'];
+
+/* ===== ЗАГРУЗКА ===== */
+async function fetchCSV(url){
+  const r = await fetch(url, {cache:'no-store'});
+  if(!r.ok) throw new Error('HTTP '+r.status+' для '+url.slice(0,60));
+  return await r.text();
+}
+
+async function boot(){
+  const errEl = document.getElementById('err');
+  try{
+    const [incCsv, valCsv, flowCsv, structCsv, topCsv] = await Promise.all([
+      fetchCSV(CONFIG.income), fetchCSV(CONFIG.value), fetchCSV(CONFIG.flow),
+      fetchCSV(CONFIG.struct), fetchCSV(CONFIG.top)
+    ]);
+    const inc = parseIncome(incCsv);
+    DATA.INCOME = inc.INCOME;
+    DATA.MONTHLY = inc.MONTHLY;
+    DATA.VALUE = parseValue(valCsv);
+    DATA.FLOW = parseFlow(flowCsv);
+    DATA.STRUCT = parseStruct(structCsv);
+    DATA.TOP = parseTop(topCsv);
+
+    const years = Object.keys(DATA.INCOME).map(Number).filter(y=>!isNaN(y)).sort((a,b)=>a-b);
+    if(!years.length) throw new Error('Не удалось найти годы в листе «Поступления». Проверьте, что лист опубликован как CSV и содержит строки 2021..2026.');
+    state.year = years[years.length-1];
+
+    buildYearChips(years);
+    buildKindChips();
+    document.getElementById('app').style.display='block';
+    document.getElementById('headSub').textContent = 'ФИНАМ · ТБанк · ' + state.year;
+    renderAll();
+  }catch(e){
+    console.error(e);
+    errEl.style.display='block';
+    errEl.innerHTML = '<b>Не удалось загрузить данные.</b><br>'+e.message+
+      '<br><br>Проверьте: 1) листы опубликованы как CSV; 2) ссылки открываются в браузере без входа в Google; 3) нет блокировщиков.';
+  }
+}
+
+/* ===== UI ===== */
+function buildYearChips(years){
+  const el = document.getElementById('yearChips'); el.innerHTML='';
+  years.forEach(y=>{
+    const b=document.createElement('button');
+    b.className='chip'; b.textContent=y; b.dataset.y=y;
+    b.onclick=()=>{ state.year=y; state.activeMonth=null; state.activeSlice=null; renderAll(); };
+    el.appendChild(b);
+  });
+}
+function buildKindChips(){
+  const el=document.getElementById('kindChips'); el.innerHTML='';
+  KINDS.forEach(k=>{
+    const b=document.createElement('button');
+    b.className='kchip'; b.dataset.k=k.key;
+    b.innerHTML=`<span class="dot" style="background:${k.color}"></span>${k.name}`;
+    b.onclick=()=>{ state.kind=k.key; state.activeMonth=null; renderIncome(); };
+    el.appendChild(b);
+  });
+}
+
+/* ===== ДОНАТ ===== */
+const svg = document.getElementById('donutSvg');
+const R=46, C=2*Math.PI*R;
+function renderDonut(){
+  svg.innerHTML='';
+  const slices = DATA.STRUCT;
+  if(!slices.length){
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',60); c.setAttribute('cy',60); c.setAttribute('r',R);
+    c.setAttribute('stroke','#5f7196'); c.setAttribute('stroke-dasharray', `${C*0.999} ${C*0.001}`);
+    svg.appendChild(c); return;
+  }
+  const sum = slices.reduce((a,s)=>a+s.val,0)||1;
+  const bg=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  bg.setAttribute('cx',60); bg.setAttribute('cy',60); bg.setAttribute('r',R);
+  bg.setAttribute('stroke','#0a1626'); bg.setAttribute('stroke-width',22);
+  svg.appendChild(bg);
+  let offset=0;
+  slices.forEach((s,i)=>{
+    const frac=s.val/sum;
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',60); c.setAttribute('cy',60); c.setAttribute('r',R);
+    c.setAttribute('stroke',s.color);
+    c.setAttribute('stroke-dasharray', `${C*frac} ${C*(1-frac)}`);
+    c.setAttribute('stroke-dashoffset', -C*offset);
+    c.dataset.i=i;
+    if(state.activeSlice!==null && state.activeSlice!==i) c.classList.add('dim');
+    c.onclick=()=>{ state.activeSlice = state.activeSlice===i?null:i; renderDonut(); renderDonutCenter(); renderLegend(); };
+    svg.appendChild(c);
+    offset+=frac;
+  });
+}
+function renderDonutCenter(){
+  const c=document.getElementById('donutCenter');
+  const sum = DATA.STRUCT.reduce((a,s)=>a+s.val,0)||0;
+  if(state.activeSlice===null){
+    c.innerHTML=`<b>${fmtK(sum)}</b><span>всего активов</span>`;
+  }else{
+    const s=DATA.STRUCT[state.activeSlice];
+    const pct = sum? s.val/sum*100 : 0;
+    c.innerHTML=`<b>${pct.toFixed(1).replace('.',',')}%</b><span>${s.name}</span>`;
+  }
+}
+function renderLegend(){
+  const el=document.getElementById('donutLegend'); el.innerHTML='';
+  const sum = DATA.STRUCT.reduce((a,s)=>a+s.val,0)||1;
+  DATA.STRUCT.forEach((s,i)=>{
+    const pct=(s.val/sum*100);
+    const d=document.createElement('div'); d.className='lg';
+    if(state.activeSlice!==null && state.activeSlice!==i) d.style.opacity='.35';
+    d.innerHTML=`<span class="dot" style="background:${s.color}"></span><span class="nm">${s.name}</span><b>${fmtK(s.val)}</b><span class="pc">${pct.toFixed(1).replace('.',',')}%</span>`;
+    d.onclick=()=>{ state.activeSlice = state.activeSlice===i?null:i; renderDonut(); renderDonutCenter(); renderLegend(); };
+    el.appendChild(d);
+  });
+}
+
+/* ===== ДОХОДЫ ===== */
+function getMonthArr(year, kind){
+  const y=String(year);
+  if(kind==='all') return DATA.MONTHLY.total[y] || [];
+  return DATA.MONTHLY[kind]?.[y] || [];
+}
+function getYearTotal(year, kind){
+  const inc=DATA.INCOME[String(year)] || {};
+  if(kind==='all') return inc.total||0;
+  return inc[kind]||0;
+}
+function renderIncome(){
+  document.querySelectorAll('.kchip').forEach(c=>{
+    const k=KINDS.find(x=>x.key===c.dataset.k);
+    const on=c.dataset.k===state.kind;
+    c.classList.toggle('on',on);
+    c.style.background = on ? k.color : '';
+    c.style.color = on ? '#062621' : '';
+  });
+  const total=getYearTotal(state.year, state.kind);
+  const yl=state.year===2026?'2026 (по 19.12)':state.year;
+  document.getElementById('incTotal').textContent = fmt(total)+' ₽';
+  document.getElementById('incTotalSub').textContent = state.kind==='all'
+    ? `за ${yl} · нетто`
+    : `${KINDS.find(x=>x.key===state.kind).name} · ${yl}`;
+  document.getElementById('incomeHint').textContent =
+    (state.kind==='all'?'все виды':KINDS.find(x=>x.key===state.kind).name)+' · '+state.year;
+
+  const arr=getMonthArr(state.year, state.kind);
+  const bars=document.getElementById('bars'); bars.innerHTML='';
+  const max=Math.max(...arr,1);
+  arr.forEach((v,i)=>{
+    const col=document.createElement('div');
+    col.className='bcol'+(state.activeMonth!==null&&state.activeMonth!==i?' dim':'')+(state.activeMonth===i?' on':'');
+    const h=Math.max(2,(v/max)*100);
+    col.innerHTML=`<div class="v">${v>=1000?fmtK(v):fmt(v)}</div><div class="bar2" style="height:${h}%"></div><div class="m">${MONTH_SHORT[i]}</div>`;
+    col.onclick=()=>{ state.activeMonth = state.activeMonth===i?null:i; renderIncome(); };
+    bars.appendChild(col);
+  });
+  const det=document.getElementById('detail');
+  if(state.activeMonth===null){
+    det.innerHTML='<span>Нажмите на столбец месяца</span><span class="r"></span>';
+  }else{
+    det.innerHTML=`<span>${MONTH_NAMES[state.activeMonth]} ${state.year}</span><span class="r">${fmt(arr[state.activeMonth]||0)} ₽</span>`;
+  }
+}
+
+/* ===== HERO + KPI ===== */
+function renderHero(){
+  const y=state.year;
+  const total=getYearTotal(y,'all');
+  const perMonth=total/12;
+  const pct=Math.min(100, perMonth/100000*100);
+  document.getElementById('heroLabel').textContent = `Пассивный доход · ${y}`;
+  document.getElementById('heroVal').innerHTML = `${fmt(perMonth)} <span>₽/мес</span>`;
+  document.getElementById('heroGoal').textContent = `Цель 2030: 100 000 ₽/мес · выполнено ${pct.toFixed(1).replace('.',',')}%`;
+  document.getElementById('heroBar').style.width = pct.toFixed(1)+'%';
+  const def=100000-perMonth;
+  document.getElementById('heroFootL').textContent = def>0?`Дефицит: ${fmt(def)} ₽/мес`:`Запас: +${fmt(-def)} ₽/мес`;
+  document.getElementById('heroFootR').textContent = y===2026?'Нужен рост +23,6%/год':'Среднее за год / 12';
+
+  const v=DATA.VALUE[String(y)];
+  if(v){
+    document.getElementById('kpiVal').innerHTML = `${fmtK(v.total)} <small>₽</small>`;
+    document.getElementById('kpiValSub').textContent = `на ${v.date}`;
+  }else{
+    document.getElementById('kpiVal').innerHTML='—';
+    document.getElementById('kpiValSub').textContent='нет данных';
+  }
+  document.getElementById('kpiIncLbl').textContent=`Доход ${y}`;
+  document.getElementById('kpiIncVal').innerHTML=`${fmtK(total)} <small>₽</small>`;
+  document.getElementById('kpiIncSub').textContent = y===2026?'по 19.12 · неполный год':'за полный год';
+
+  const arr=getMonthArr(y,'all');
+  const last3 = (arr[9]+arr[10]+arr[11])/3 || 0;
+  document.getElementById('kpi3m').innerHTML=`${fmt(last3)} <small>₽/мес</small>`;
+  document.getElementById('kpi3mSub').textContent=`окт–дек ${y}`;
+
+  const f=DATA.FLOW[String(y)] || {in:0,out:0};
+  const net=(f.in||0)+(f.out||0);
+  document.getElementById('kpiNet').innerHTML=`${fmtK(net)} <small>₽</small>`;
+  document.getElementById('kpiNetSub').textContent=`за ${y} · в ${fmtK(f.in||0)} − выв ${fmtK(Math.abs(f.out||0))}`;
+
+  document.getElementById('headSub').textContent = `ФИНАМ · ТБанк · ${y}`;
+  document.getElementById('structHint').textContent = 'нажмите сектор';
+  document.getElementById('topHint').textContent = 'на 2026';
+  document.getElementById('accHint').textContent = `суммы на ${v?v.date:''}`;
+}
+
+/* ===== ТАЙМЛАЙН (по данным INCOME + прогноз из Оглавления) ===== */
+function renderTimeline(){
+  const el=document.getElementById('goalTimeline'); el.innerHTML='';
+  const rows=[];
+  Object.keys(DATA.INCOME).sort().forEach(y=>{
+    rows.push({y:+y, val:DATA.INCOME[y].total, cls:(+y<=2026?'fact':'prog')});
+  });
+  // прогноз — добавим, если есть в данных? В листе «Поступления» прогнозов нет, поэтому
+  // просто показываем фактические годы.
+  const max=Math.max(...rows.map(r=>r.val),1);
+  rows.forEach(r=>{
+    const perMonth=r.val/12;
+    const pct=Math.min(100, perMonth/100000*100);
+    const d=document.createElement('div'); d.className='row '+r.cls;
+    d.style.opacity = r.y===state.year ? '1' : (r.y<state.year ? '.55' : '.8');
+    d.innerHTML=`<div class="yr">${r.y}</div><div class="track"><i style="width:${pct}%"></i></div><div class="val">${fmtK(r.val)}</div>`;
+    el.appendChild(d);
+  });
+}
+
+/* ===== ТОП-ПОЗИЦИИ ===== */
+function renderTop(){
+  const el=document.getElementById('topPos'); el.innerHTML='';
+  if(!DATA.TOP.length){
+    el.innerHTML=`<div class="pos"><div class="name"><b>Нет данных</b><span>проверьте лист «Активы сейчас»</span></div><div class="amt">—</div></div>`;
+    return;
+  }
+  DATA.TOP.forEach((t,i)=>{
+    const d=document.createElement('div'); d.className='pos';
+    d.innerHTML=`<div class="rank">${i+1}</div><div class="name"><b>${t.n}</b><span>${t.s||''}</span></div><div class="amt">${fmtK(t.v)}<small>${(t.p||0).toFixed(1).replace('.',',')}%</small></div>`;
+    el.appendChild(d);
+  });
+}
+
+/* ===== СЧЕТА ===== */
+function renderAccounts(){
+  const el=document.getElementById('accounts'); el.innerHTML='';
+  const v=DATA.VALUE[String(state.year)];
+  if(!v || !v.acc){
+    el.innerHTML=`<div class="pos"><div class="name"><b>Нет данных по счетам</b><span>проверьте лист «Сводка по годам»</span></div><div class="amt">—</div></div>`;
+    return;
+  }
+  const total=v.total||Object.values(v.acc).reduce((a,b)=>a+b,0);
+  const names={
+    'КлФ-1217496':'ФИНАМ · брокерский',
+    'КлФ-ИИС1259548':'ФИНАМ · ИИС-3',
+    '2018630760':'ТБанк · брокерский',
+    'КлФ-2103129':'ФИНАМ · новый'
+  };
+  Object.keys(v.acc).forEach(k=>{
+    const val=v.acc[k];
+    const pct=total? val/total*100 : 0;
+    const d=document.createElement('div'); d.className='pos';
+    d.innerHTML=`<div class="name"><b>${names[k]||k}</b><span>${k}</span></div><div class="amt">${fmtK(val)}<small>${pct.toFixed(1).replace('.',',')}%</small></div>`;
+    el.appendChild(d);
+  });
+  const d=document.createElement('div'); d.className='pos'; d.style.borderTop='1px solid var(--line)'; d.style.marginTop='4px'; d.style.paddingTop='8px';
+  d.innerHTML=`<div class="name"><b>ИТОГО</b><span>${v.date||''}</span></div><div class="amt" style="color:var(--gold)">${fmtK(total)}<small>100%</small></div>`;
+  el.appendChild(d);
+}
+
+/* ===== АЛЕРТЫ ===== */
+function renderAlerts(){
+  const el=document.getElementById('alerts'); el.innerHTML='';
+  const y=state.year;
+  const alerts=[];
+  if(y===2026){
+    alerts.push({c:'warn', i:'⚠️', h:'<b>ТБанк:</b> 7 из 20 позиций оценены по ценам старше 120 дней — оценка ориентировочная.'});
+    alerts.push({c:'warn', i:'⚠️', h:'<b>ИИС:</b> купоны и дивиденды в отчётах ФИНАМ отдельно не отражены — факт может быть занижен.'});
+    alerts.push({c:'ok', i:'🎯', h:'<b>Цель:</b> 100 000 ₽/мес к 2030; прогноз выходит на цель в 2029.'});
+  }else if(y===2025){
+    alerts.push({c:'ok', i:'📈', h:'<b>2025:</b> доход 246 298 ₽ (20 525 ₽/мес) — темп +173,7% к 2024.'});
+    alerts.push({c:'warn', i:'💸', h:'<b>Чистый приток 2025:</b> +1,77 млн ₽.'});
+  }else if(y===2024){
+    alerts.push({c:'ok', i:'📈', h:'<b>2024:</b> доход 89 989 ₽ (7 499 ₽/мес) — темп +691% к 2023.'});
+    alerts.push({c:'warn', i:'💸', h:'<b>Чистый приток 2024:</b> +1,48 млн ₽.'});
+  }else if(y===2023){
+    alerts.push({c:'ok', i:'📈', h:'<b>2023:</b> доход 11 376 ₽ (948 ₽/мес) — темп +288% к 2022.'});
+  }else if(y===2022){
+    alerts.push({c:'danger', i:'📉', h:'<b>2022:</b> стоимость активов упала на 38% — обвал рынка.'});
+  }else if(y===2021){
+    alerts.push({c:'warn', i:'🌱', h:'<b>2021:</b> старт — стоимость 99,7 тыс ₽, доход 636 ₽.'});
+  }
+  alerts.forEach(a=>{
+    const d=document.createElement('div'); d.className='alert '+a.c;
+    d.innerHTML=`<div class="ico">${a.i}</div><div>${a.h}</div>`;
+    el.appendChild(d);
+  });
+}
+
+/* ===== ОБЩИЙ РЕНДЕР ===== */
+function renderAll(){
+  document.querySelectorAll('#yearChips .chip').forEach(c=>c.classList.toggle('on', +c.dataset.y===state.year));
+  renderHero();
+  renderDonut(); renderDonutCenter(); renderLegend();
+  renderIncome();
+  renderTimeline();
+  renderTop();
+  renderAccounts();
+  renderAlerts();
+}
+
+boot();
+</script>
+</body>
+</html>
